@@ -1,0 +1,51 @@
+---
+import { ui, type Lang } from "../i18n/ui";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const words = ui[lang].services.items.map((i) => i.title);
+const row = [...words, ...words];
+---
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track">
+    {[0, 1].map(() => (
+      <div class="marquee-group">
+        {row.map((w) => <span class="marquee-item">{w}<i class="sep"></i></span>)}
+      </div>
+    ))}
+  </div>
+</div>
+
+<style>
+  .marquee {
+    position: relative;
+    overflow: hidden;
+    padding-block: clamp(1.5rem, 3vw, 2.25rem);
+    border-block: 1px solid var(--line);
+    background: var(--bg-2);
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+  .marquee-track { display: flex; width: max-content; animation: slide 60s linear infinite; }
+  [dir="rtl"] .marquee-track { animation-name: slide-rtl; }
+  .marquee-group { display: flex; flex-shrink: 0; }
+  .marquee-item {
+    display: inline-flex;
+    align-items: center;
+    font-size: clamp(1.4rem, 3vw, 2.4rem);
+    font-weight: 300;
+    color: transparent;
+    -webkit-text-stroke: 1px rgb(157 176 200 / 0.55);
+    white-space: nowrap;
+  }
+  :lang(ar) .marquee-item { -webkit-text-stroke: 0; color: rgb(157 176 200 / 0.4); }
+  .sep {
+    width: 10px;
+    height: 10px;
+    margin-inline: clamp(1.5rem, 3vw, 2.75rem);
+    background: var(--accent);
+    transform: rotate(45deg);
+    opacity: 0.8;
+  }
+  @keyframes slide { to { transform: translateX(-50%); } }
+  @keyframes slide-rtl { to { transform: translateX(50%); } }
+  @media (prefers-reduced-motion: reduce) { .marquee-track { animation: none; } }
+</style>

@@ -1,0 +1,237 @@
+---
+import Icon from "./Icon.astro";
+import { languages, langs, ui, type Lang } from "../i18n/ui";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+const links = [
+  { href: "#services", label: t.nav.services },
+  { href: "#transform", label: t.nav.transform },
+  { href: "#work", label: t.nav.projects },
+  { href: "#process", label: t.nav.process },
+  { href: "#contact", label: t.nav.contact },
+];
+---
+<header class="header" data-header>
+  <div class="container header-inner">
+    <a href={`/${lang}/`} class="brand" aria-label="AlEmara Decor">
+      <img src="/brand/emblem-96.webp" srcset="/brand/emblem-96.webp 96w, /brand/emblem-192.webp 192w" sizes="44px" alt="" width="44" height="44" class="brand-mark" />
+      <img src="/brand/wordtext-light-400.webp" srcset="/brand/wordtext-light-400.webp 400w, /brand/wordtext-light-800.webp 800w" sizes="210px" alt="AlEmara Decor" width="210" height="14" class="brand-word" />
+    </a>
+
+    <nav class="nav" aria-label="Main">
+      {links.map((l) => <a href={l.href} class="nav-link">{l.label}</a>)}
+    </nav>
+
+    <div class="header-actions">
+      <details class="lang" data-lang-menu>
+        <summary aria-label={t.nav.language}>
+          <Icon name="globe" size={18} />
+          <span>{languages[lang].short}</span>
+          <Icon name="caretDown" size={14} class="lang-caret" />
+        </summary>
+        <ul class="lang-list">
+          {langs.map((l) => (
+            <li>
+              <a href={`/${l}/`} hreflang={l} lang={l} aria-current={l === lang ? "true" : undefined} data-lang-link>
+                <span>{languages[l].label}</span><span class="lang-code">{languages[l].short}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </details>
+      <a href="#contact" class="btn header-cta">{t.nav.quote}</a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-open>
+        <span class="sr-only">{t.nav.menu}</span>
+        <Icon name="list" size={26} />
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="mmenu" id="mobile-menu" data-menu hidden>
+  <div class="mmenu-top container">
+    <span class="brand">
+      <img src="/brand/emblem-96.webp" alt="" width="44" height="44" class="brand-mark" />
+      <img src="/brand/wordtext-light-400.webp" alt="AlEmara Decor" width="180" height="12" class="brand-word" />
+    </span>
+    <button type="button" class="menu-btn" data-menu-close>
+      <span class="sr-only">{t.nav.close}</span>
+      <Icon name="x" size={26} />
+    </button>
+  </div>
+  <nav class="mmenu-nav container" aria-label="Mobile">
+    {links.map((l, i) => <a href={l.href} style={`--i:${i}`} data-menu-link>{l.label}</a>)}
+  </nav>
+  <div class="mmenu-foot container">
+    <div class="mmenu-langs">
+      {langs.map((l) => <a href={`/${l}/`} lang={l} aria-current={l === lang ? "true" : undefined} data-lang-link>{languages[l].label}</a>)}
+    </div>
+    <a href="#contact" class="btn" data-menu-link>{t.nav.quote}</a>
+  </div>
+</div>
+
+<style>
+  .header {
+    position: fixed;
+    inset-inline: 0;
+    top: 0;
+    z-index: var(--z-header);
+    height: var(--header-h);
+    transition: background-color 0.5s var(--ease-out), border-color 0.5s var(--ease-out), transform 0.5s var(--ease-out);
+    border-bottom: 1px solid transparent;
+  }
+  .header.is-scrolled {
+    background: rgb(5 12 24 / 0.72);
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    border-bottom-color: var(--line);
+  }
+  .header.is-hidden { transform: translateY(-100%); }
+  .header-inner {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+  .brand { display: inline-flex; align-items: center; gap: 0.8rem; flex-shrink: 0; }
+  /* exact logo emblem; a soft halo keeps its deep-navy swoosh legible on the dark header */
+  .brand-mark {
+    width: 44px;
+    height: 44px;
+    object-fit: contain;
+    filter: drop-shadow(0 0 8px rgb(43 182 232 / 0.28));
+  }
+  .brand-word { width: 210px; height: auto; }
+
+  .nav { display: flex; gap: clamp(1rem, 2.2vw, 2.25rem); }
+  .nav-link {
+    position: relative;
+    font-size: 0.95rem;
+    color: var(--muted);
+    padding-block: 0.4rem;
+    transition: color 0.3s var(--ease-out);
+  }
+  .nav-link::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 1px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: var(--origin, left);
+    transition: transform 0.45s var(--ease-out);
+  }
+  [dir="rtl"] .nav-link::after { --origin: right; }
+  @media (hover: hover) {
+    .nav-link:hover { color: var(--text); }
+    .nav-link:hover::after { transform: scaleX(1); }
+  }
+
+  .header-actions { display: flex; align-items: center; gap: 0.75rem; }
+  .header-cta { height: 44px; padding-inline: 1.25rem; font-size: 0.92rem; }
+
+  .lang { position: relative; }
+  .lang summary {
+    list-style: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    height: 44px;
+    padding-inline: 0.9rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--pill);
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--muted);
+    transition: border-color 0.3s, color 0.3s;
+  }
+  .lang summary::-webkit-details-marker { display: none; }
+  .lang summary:hover, .lang[open] summary { color: var(--text); border-color: var(--accent); }
+  .lang :global(.lang-caret) { transition: transform 0.3s var(--ease-out); }
+  .lang[open] :global(.lang-caret) { transform: rotate(180deg); }
+  .lang-list {
+    position: absolute;
+    inset-inline-end: 0;
+    top: calc(100% + 10px);
+    min-width: 190px;
+    padding: 0.4rem;
+    background: rgb(13 28 51 / 0.96);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--line-strong);
+    border-radius: 16px;
+    box-shadow: 0 24px 60px rgb(0 6 20 / 0.55);
+    animation: pop 0.35s var(--ease-out);
+  }
+  @keyframes pop { from { opacity: 0; transform: translateY(-6px) scale(0.98); } }
+  .lang-list a {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.65rem 0.85rem;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    transition: background-color 0.25s;
+  }
+  .lang-list a:hover { background: var(--accent-soft); }
+  .lang-list a[aria-current] { color: var(--accent); }
+  .lang-code { font-size: 0.75rem; color: var(--faint); letter-spacing: 0.1em; }
+
+  .menu-btn {
+    display: none;
+    width: 44px;
+    height: 44px;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--pill);
+    border: 1px solid var(--line-strong);
+  }
+
+  /* Mobile menu */
+  .mmenu {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-menu);
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+  }
+  .mmenu[hidden] { display: none; }
+  .mmenu-top { height: var(--header-h); display: flex; align-items: center; justify-content: space-between; }
+  .mmenu-top .menu-btn { display: inline-flex; }
+  .mmenu-nav { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 0.5rem; }
+  .mmenu-nav a {
+    font-size: clamp(2rem, 9vw, 2.8rem);
+    font-weight: 400;
+    padding-block: 0.25rem;
+    animation: menuIn 0.6s var(--ease-out) both;
+    animation-delay: calc(var(--i) * 60ms + 80ms);
+  }
+  @keyframes menuIn { from { opacity: 0; transform: translateY(18px); } }
+  .mmenu-foot { display: grid; gap: 1.25rem; }
+  .mmenu-langs { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .mmenu-langs a {
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--pill);
+    font-size: 0.92rem;
+    color: var(--muted);
+  }
+  .mmenu-langs a[aria-current] { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
+
+  @media (max-width: 1080px) {
+    .nav { display: none; }
+  }
+  @media (max-width: 720px) {
+    .header-cta, .lang { display: none; }
+    .menu-btn { display: inline-flex; }
+    .brand-word { width: 170px; }
+    .brand-mark { width: 40px; height: 40px; }
+  }
+</style>

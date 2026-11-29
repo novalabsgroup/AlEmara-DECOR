@@ -1,0 +1,35 @@
+---
+// Root: send visitors to their language (saved choice > browser language > Arabic).
+---
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AlEmara Decor | العمارة ديكور</title>
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="alternate" hreflang="ar" href="/ar/" />
+    <link rel="alternate" hreflang="tr" href="/tr/" />
+    <link rel="alternate" hreflang="en" href="/en/" />
+    <link rel="alternate" hreflang="fr" href="/fr/" />
+    <script is:inline>
+      (function () {
+        var supported = ["ar", "tr", "en", "fr"];
+        var pick = null;
+        try { pick = localStorage.getItem("lang"); } catch (e) {}
+        if (supported.indexOf(pick) < 0) {
+          var list = navigator.languages || [navigator.language || "ar"];
+          for (var i = 0; i < list.length && !pick; i++) {
+            var code = String(list[i]).slice(0, 2).toLowerCase();
+            if (supported.indexOf(code) >= 0) pick = code;
+          }
+        }
+        location.replace("/" + (pick || "ar") + "/" + location.hash);
+      })();
+    </script>
+    <noscript><meta http-equiv="refresh" content="0; url=/ar/" /></noscript>
+    <style>html,body{margin:0;background:#050c18;}</style>
+  </head>
+  <body></body>
+</html>

@@ -1,0 +1,129 @@
+---
+import Icon, { type IconName } from "./Icon.astro";
+import { ui, type Lang } from "../i18n/ui";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang].process;
+const icons: IconName[] = ["ruler", "compass", "hammer", "key"];
+
+// 3D logo assembly rendered in Blender (scripts/blender/logo3d.py): 72 transparent frames
+const LOGO_FRAMES = 72;
+const logoWidths = [560, 900];
+const logoSet = {
+  widths: logoWidths,
+  frames: Array.from({ length: LOGO_FRAMES }, (_, i) => `/seq/logo3d/d-${i + 1}-{w}.webp`),
+};
+const logoConfig = JSON.stringify({ landscape: logoSet, portrait: logoSet });
+const logoOptions = JSON.stringify({ mode: "fade", push: 0, fit: "contain", transparent: true });
+---
+<section class="section process" id="process" data-process>
+  <div class="container pr-grid">
+    <div class="pr-side">
+      <div class="pr-sticky">
+        <h2 class="h2" data-reveal>{t.title}</h2>
+        <p class="lead" data-reveal style="--d:1">{t.sub}</p>
+        <div class="pr-stage" aria-hidden="true" data-logo3d>
+          <img class="pr-poster" src={`/seq/logo3d/d-${LOGO_FRAMES}-560.webp`} srcset={`/seq/logo3d/d-${LOGO_FRAMES}-560.webp 560w, /seq/logo3d/d-${LOGO_FRAMES}-900.webp 900w`} sizes="(max-width: 860px) 80vw, 40vw" alt="" loading="lazy" decoding="async" />
+          <canvas class="pr-canvas" data-seq={logoConfig} data-seq-options={logoOptions}></canvas>
+        </div>
+      </div>
+    </div>
+
+    <ol class="pr-list">
+      <span class="pr-line" aria-hidden="true"><span class="pr-line-fill" data-process-line></span></span>
+      {t.steps.map((s, i) => (
+        <li class="pr-step" data-reveal data-process-step>
+          <span class="pr-icon"><Icon name={icons[i]} size={26} /></span>
+          <div>
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .pr-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: clamp(2.5rem, 6vw, 7rem);
+  }
+  .pr-sticky { position: sticky; top: calc(var(--header-h) + 2rem); display: grid; gap: 1.25rem; }
+  .pr-stage {
+    position: relative;
+    height: min(52vh, 480px);
+    margin-top: 0.5rem;
+    border-radius: var(--radius);
+    background:
+      radial-gradient(70% 60% at 50% 45%, rgb(15 59 122 / 0.45), transparent 70%);
+  }
+  .pr-canvas, .pr-poster {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  /* with motion the canvas builds the logo; without it, the finished render is shown */
+  .pr-canvas { display: none; }
+  html.motion .pr-canvas { display: block; }
+  html.motion .pr-poster { display: none; }
+
+  .pr-list { position: relative; display: grid; gap: clamp(2.5rem, 6vh, 4.5rem); padding-block: 0.5rem; }
+  .pr-line {
+    position: absolute;
+    inset-inline-start: 31px;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--line-strong);
+  }
+  .pr-line-fill {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, var(--accent), rgb(43 182 232 / 0.35));
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+  html:not(.motion) .pr-line-fill { transform: none; }
+
+  .pr-step {
+    position: relative;
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: clamp(1.25rem, 3vw, 2.25rem);
+    align-items: start;
+  }
+  .pr-icon {
+    width: 64px;
+    height: 64px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 1px solid var(--line-strong);
+    color: var(--muted);
+    transition: color 0.5s var(--ease-out), border-color 0.5s var(--ease-out), background-color 0.5s var(--ease-out), box-shadow 0.5s var(--ease-out);
+  }
+  .pr-step.is-lit .pr-icon {
+    color: var(--accent-ink);
+    background: var(--accent);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 8px rgb(43 182 232 / 0.12);
+  }
+  .pr-step h3 { font-size: clamp(1.35rem, 2.2vw, 1.9rem); font-weight: 400; padding-top: 0.6rem; }
+  .pr-step p { margin-top: 0.6rem; color: var(--muted); max-width: 46ch; }
+
+  @media (max-width: 860px) {
+    .pr-grid { grid-template-columns: 1fr; }
+    .pr-sticky { position: static; }
+    .pr-stage { height: min(78vw, 340px); margin-top: 0; }
+    .pr-step { grid-template-columns: 52px minmax(0, 1fr); }
+    .pr-icon { width: 52px; height: 52px; }
+    .pr-line { inset-inline-start: 25px; }
+    .pr-step h3 { padding-top: 0.35rem; }
+  }
+</style>

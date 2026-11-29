@@ -1,0 +1,171 @@
+---
+import FrameStage from "./FrameStage.astro";
+import { ui, type Lang } from "../i18n/ui";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang].transform;
+---
+<section class="transform" id="transform" data-transform>
+  <div class="t-pin" data-transform-pin>
+    <div class="t-media">
+      <FrameStage
+        name="transform"
+        count={5}
+        dWidths={[1280, 1920, 2688]}
+        mWidths={[720, 1080, 1440]}
+        portraitMedia="(max-width: 760px)"
+        portraitBelow={1.05}
+        mode="sweep"
+        push={0.05}
+        alt={`${t.before} / ${t.after}`}
+      />
+      <div class="t-scrim" aria-hidden="true"></div>
+    </div>
+
+    <div class="container t-ui">
+      <div class="t-head">
+        <p class="eyebrow">{t.eyebrow}</p>
+        <h2 class="h2">{t.title}</h2>
+        <p class="lead t-sub">{t.sub}</p>
+      </div>
+
+      <div class="t-foot">
+        <div class="t-labels" aria-hidden="true">
+          <span data-label-before>{t.before}</span>
+          <span data-label-after>{t.after}</span>
+        </div>
+        <ol class="t-steps">
+          {t.steps.map((s, i) => (
+            <li class={`t-step${i === 0 ? " is-active" : ""}`} data-step>
+              <span class="t-bar"><span class="t-fill" data-step-fill></span></span>
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .transform { position: relative; background: var(--bg); }
+  .t-pin {
+    position: relative;
+    height: 100svh;
+    min-height: 560px;
+    overflow: hidden;
+  }
+  .t-media { position: absolute; inset: 0; }
+  .t-scrim {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(90deg, rgb(5 12 24 / 0.72) 0%, rgb(5 12 24 / 0.35) 30%, rgb(5 12 24 / 0) 52%),
+      linear-gradient(180deg, rgb(5 12 24 / 0.9) 0%, rgb(5 12 24 / 0.5) 26%, rgb(5 12 24 / 0) 46%, rgb(5 12 24 / 0) 58%, rgb(5 12 24 / 0.6) 76%, rgb(5 12 24 / 0.95) 100%);
+  }
+  [dir="rtl"] .t-scrim {
+    background:
+      linear-gradient(270deg, rgb(5 12 24 / 0.72) 0%, rgb(5 12 24 / 0.35) 30%, rgb(5 12 24 / 0) 52%),
+      linear-gradient(180deg, rgb(5 12 24 / 0.9) 0%, rgb(5 12 24 / 0.5) 26%, rgb(5 12 24 / 0) 46%, rgb(5 12 24 / 0) 58%, rgb(5 12 24 / 0.6) 76%, rgb(5 12 24 / 0.95) 100%);
+  }
+  .t-head, .t-foot { text-shadow: 0 1px 18px rgb(5 12 24 / 0.6); }
+  .t-ui {
+    position: relative;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-top: calc(var(--header-h) + clamp(1rem, 4vh, 3rem));
+    padding-bottom: clamp(1.5rem, 5vh, 3rem);
+    pointer-events: none;
+  }
+  .t-head { max-width: 640px; }
+  .t-sub { margin-top: 1rem; color: #c3d0e0; }
+
+  .t-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #c3d0e0;
+  }
+  :lang(ar) .t-labels { letter-spacing: 0; font-size: 0.95rem; }
+  .t-labels span { transition: color 0.4s; }
+
+  .t-steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1rem, 2.5vw, 2.5rem);
+  }
+  .t-step { opacity: 0.5; transition: opacity 0.5s var(--ease-out); }
+  .t-step.is-active { opacity: 1; }
+  .t-bar {
+    display: block;
+    height: 2px;
+    background: rgb(255 255 255 / 0.18);
+    margin-bottom: 1.1rem;
+    overflow: hidden;
+    border-radius: 2px;
+  }
+  .t-fill {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  [dir="rtl"] .t-fill { transform-origin: right; }
+  .t-step h3 { font-size: clamp(1.1rem, 1.6vw, 1.35rem); font-weight: 400; }
+  .t-step p { margin-top: 0.4rem; color: #b6c5d8; font-size: 0.95rem; max-width: 36ch; }
+
+  html:not(.motion) .t-step { opacity: 1; }
+  html:not(.motion) .t-fill { transform: none; }
+
+  /* ---------- Phones: title, then the full square image, then the steps (nothing hidden under text) ---------- */
+  @media (max-width: 760px) {
+    .t-pin {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding-top: calc(var(--header-h) + 0.75rem);
+      padding-bottom: max(1rem, env(safe-area-inset-bottom));
+    }
+    .t-ui { display: contents; }
+    .t-head { order: 1; padding-inline: var(--gutter); }
+    .t-head .eyebrow { margin-bottom: 0.6rem; }
+    .t-head .h2 { font-size: clamp(1.6rem, 7vw, 2rem); }
+    .t-sub { display: none; }
+    .t-media {
+      order: 2;
+      position: relative;
+      inset: auto;
+      margin: 1rem var(--gutter) 0;
+      aspect-ratio: 1 / 1;
+      max-height: calc(100svh - var(--header-h) - 15rem);
+      border-radius: var(--radius);
+      overflow: hidden;
+      flex-shrink: 1;
+    }
+    .t-scrim { display: none; }
+    .t-foot { order: 3; padding: 1.4rem var(--gutter) 3.4rem; position: relative; }
+    .t-labels { display: none; }
+    .t-steps { gap: 0.6rem; }
+    .t-step h3 { font-size: 0.92rem; line-height: 1.35; }
+    .t-step p { display: none; }
+    .t-step.is-active p {
+      display: block;
+      position: absolute;
+      inset-inline: var(--gutter);
+      bottom: 0.4rem;
+      max-width: none;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+    html:not(.motion) .t-step p { display: block; }
+  }
+</style>

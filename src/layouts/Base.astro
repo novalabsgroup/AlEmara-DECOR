@@ -1,0 +1,71 @@
+---
+import "@fontsource-variable/readex-pro/wght.css";
+import "../styles/global.css";
+import { languages, langs, ui, type Lang } from "../i18n/ui";
+import { site } from "../config/site";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+const { dir, locale } = languages[lang];
+const base = Astro.site ?? new URL("https://alemaradecor.com");
+const canonical = new URL(`/${lang}/`, base).href;
+const ogImage = new URL("/og.jpg", base).href;
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "HomeAndConstructionBusiness",
+  name: site.brand,
+  description: t.meta.description,
+  url: canonical,
+  logo: new URL("/brand/logo-full-600.png", base).href,
+  image: ogImage,
+  telephone: site.phoneHref,
+  email: site.email,
+  address: site.address[lang],
+  sameAs: [site.social.instagram, site.social.facebook],
+};
+---
+<!doctype html>
+<html lang={lang} dir={dir}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{t.meta.title}</title>
+    <meta name="description" content={t.meta.description} />
+    <meta name="theme-color" content="#050c18" />
+    <link rel="canonical" href={canonical} />
+    {langs.map((l) => <link rel="alternate" hreflang={l} href={new URL(`/${l}/`, base).href} />)}
+    <link rel="alternate" hreflang="x-default" href={new URL("/ar/", base).href} />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.brand} />
+    <meta property="og:title" content={t.meta.title} />
+    <meta property="og:description" content={t.meta.description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:locale" content={locale} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+    <!-- Enable motion classes before first paint (avoids flash), respecting reduced motion -->
+    <script is:inline>
+      (function () {
+        var d = document.documentElement;
+        if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) d.classList.add("motion");
+      })();
+    </script>
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{lang === "ar" ? "تخطَّ إلى المحتوى" : lang === "tr" ? "İçeriğe geç" : lang === "fr" ? "Aller au contenu" : "Skip to content"}</a>
+    <slot />
+    <div class="grain" aria-hidden="true"></div>
+    <script>
+      import "../scripts/motion";
+    </script>
+  </body>
+</html>

@@ -1,0 +1,88 @@
+---
+import Icon from "./Icon.astro";
+import { languages, langs, ui, type Lang } from "../i18n/ui";
+import { site } from "../config/site";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+const year = new Date().getFullYear();
+---
+<footer class="footer">
+  <div class="container">
+    <div class="f-top">
+      <div class="f-brand">
+        <img src="/brand/emblem-192.webp" alt="" width="76" height="76" class="f-mark" loading="lazy" />
+        <div>
+          <img src="/brand/wordmark-light-600.webp" srcset="/brand/wordmark-light-600.webp 600w, /brand/wordmark-light-1200.webp 1200w" sizes="260px" alt="AlEmara Decor - For decoration and finishing" width="260" height="37" class="f-word" loading="lazy" />
+          <p class="f-tag">{t.tagline}</p>
+        </div>
+      </div>
+      <nav class="f-nav" aria-label="Footer">
+        <a href="#services">{t.nav.services}</a>
+        <a href="#transform">{t.nav.transform}</a>
+        <a href="#work">{t.nav.projects}</a>
+        <a href="#process">{t.nav.process}</a>
+        <a href="#contact">{t.nav.contact}</a>
+      </nav>
+      <div class="f-social">
+        <span class="f-label">{t.footer.follow}</span>
+        <div class="f-icons">
+          <a href={site.social.instagram} target="_blank" rel="noopener" aria-label="Instagram"><Icon name="instagram" size={22} /></a>
+          <a href={site.social.facebook} target="_blank" rel="noopener" aria-label="Facebook"><Icon name="facebook" size={22} /></a>
+          <a href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noopener" aria-label="WhatsApp"><Icon name="whatsapp" size={22} /></a>
+        </div>
+      </div>
+    </div>
+    <div class="f-bottom">
+      <p>© {year} AlEmara Decor. {t.footer.rights}.</p>
+      <div class="f-langs">
+        {langs.map((l) => <a href={`/${l}/`} lang={l} aria-current={l === lang ? "true" : undefined} data-lang-link>{languages[l].label}</a>)}
+      </div>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer { padding-block: clamp(3.5rem, 7vw, 5.5rem) 2rem; border-top: 1px solid var(--line); background: var(--bg); }
+  .f-top {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr auto;
+    gap: 2.5rem;
+    align-items: start;
+    padding-bottom: 3rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .f-brand { display: flex; gap: 1rem; align-items: center; }
+  .f-mark { width: 76px; height: 76px; object-fit: contain; filter: drop-shadow(0 0 10px rgb(43 182 232 / 0.25)); }
+  .f-word { width: 260px; height: auto; }
+  .f-tag { color: var(--faint); font-size: 0.92rem; margin-top: 0.6rem; }
+  :lang(en) .f-tag { display: none; } /* the English tagline is already part of the logo */
+  .f-nav { display: grid; grid-template-columns: repeat(2, auto); gap: 0.6rem 2rem; justify-content: start; }
+  .f-nav a { color: var(--muted); transition: color 0.3s; }
+  .f-nav a:hover { color: var(--accent); }
+  .f-label { display: block; color: var(--faint); font-size: 0.88rem; margin-bottom: 0.75rem; }
+  .f-icons { display: flex; gap: 0.6rem; }
+  .f-icons a {
+    width: 46px; height: 46px; display: grid; place-items: center;
+    border-radius: 50%; border: 1px solid var(--line-strong); color: var(--muted);
+    transition: color 0.3s, border-color 0.3s, background-color 0.3s;
+  }
+  .f-icons a:hover { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
+  .f-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 1.75rem;
+    color: var(--faint);
+    font-size: 0.88rem;
+  }
+  .f-langs { display: flex; gap: 1.25rem; flex-wrap: wrap; }
+  .f-langs a { transition: color 0.3s; }
+  .f-langs a:hover, .f-langs a[aria-current] { color: var(--accent); }
+
+  @media (max-width: 860px) {
+    .f-top { grid-template-columns: 1fr; }
+  }
+</style>

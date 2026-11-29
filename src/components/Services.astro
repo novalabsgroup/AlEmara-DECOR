@@ -1,0 +1,167 @@
+---
+import { Picture } from "astro:assets";
+import Icon from "./Icon.astro";
+import bedroom from "../assets/img/bedroom.jpg";
+import shop from "../assets/img/shop.jpg";
+import ceiling from "../assets/img/ceiling.jpg";
+import kitchen from "../assets/img/kitchen.jpg";
+import craft from "../assets/img/craft.jpg";
+import cafe from "../assets/img/cafe.jpg";
+import { ui, type Lang } from "../i18n/ui";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang].services;
+const images = [bedroom, shop, ceiling, kitchen, craft, cafe];
+const areas = ["a", "b", "c", "d", "e", "f"];
+const sizes = [
+  "(max-width: 760px) 100vw, 60vw",
+  "(max-width: 760px) 100vw, 34vw",
+  "(max-width: 760px) 100vw, 34vw",
+  "(max-width: 760px) 100vw, 42vw",
+  "(max-width: 760px) 100vw, 34vw",
+  "(max-width: 760px) 100vw, 26vw",
+];
+---
+<section class="section services" id="services">
+  <div class="container">
+    <div class="head">
+      <h2 class="h2" data-reveal>{t.title}</h2>
+      <p class="lead" data-reveal style="--d:1">{t.sub}</p>
+    </div>
+
+    <ul class="bento">
+      {t.items.map((item, i) => (
+        <li class={`cell cell-${areas[i]}`} data-reveal style={`--d:${i % 3}`}>
+          <a href="#contact" class="card" data-tilt>
+            <div class="card-media">
+              <Picture
+                src={images[i]}
+                formats={["avif", "webp"]}
+                widths={[480, 800, 1200, 1600]}
+                sizes={sizes[i]}
+                alt={item.title}
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+            <div class="card-scrim" aria-hidden="true"></div>
+            <div class="card-body">
+              <h3>{item.title}</h3>
+              <p>{item.text}</p>
+            </div>
+            <span class="card-arrow" aria-hidden="true"><Icon name="arrowUpRight" size={20} /></span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .head { display: grid; gap: 1.25rem; margin-bottom: clamp(2.5rem, 5vw, 4rem); max-width: 760px; }
+
+  .bento {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-auto-rows: clamp(220px, 22vw, 320px);
+    gap: clamp(0.75rem, 1.4vw, 1.25rem);
+    grid-template-areas:
+      "a a a a a a a b b b b b"
+      "a a a a a a a c c c c c"
+      "d d d d d e e e e f f f";
+  }
+  .cell-a { grid-area: a; }
+  .cell-b { grid-area: b; }
+  .cell-c { grid-area: c; }
+  .cell-d { grid-area: d; }
+  .cell-e { grid-area: e; }
+  .cell-f { grid-area: f; }
+
+  .cell { perspective: 1200px; }
+  .card {
+    position: relative;
+    display: block;
+    height: 100%;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--surface);
+    isolation: isolate;
+    transform-style: preserve-3d;
+    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform 0.6s var(--ease-out), box-shadow 0.6s var(--ease-out);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .card-media { position: absolute; inset: 0; z-index: -2; }
+  .card-media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.04);
+    transition: transform 1.2s var(--ease-out);
+  }
+  .card-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(180deg, rgb(5 12 24 / 0) 35%, rgb(5 12 24 / 0.55) 62%, rgb(5 12 24 / 0.92) 100%);
+  }
+  .card-body {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    padding: clamp(1.1rem, 2vw, 1.75rem);
+    transform: translateZ(40px);
+  }
+  .card-body h3 { font-size: clamp(1.2rem, 1.8vw, 1.6rem); font-weight: 400; }
+  .cell-a .card-body h3 { font-size: clamp(1.5rem, 2.6vw, 2.2rem); }
+  .card-body p {
+    margin-top: 0.5rem;
+    color: #c6d3e3;
+    font-size: 0.95rem;
+    max-width: 42ch;
+    line-height: 1.55;
+  }
+  .card-arrow {
+    position: absolute;
+    top: 1rem;
+    inset-inline-end: 1rem;
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: rgb(5 12 24 / 0.45);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgb(255 255 255 / 0.16);
+    transition: background-color 0.4s var(--ease-out), color 0.4s var(--ease-out), transform 0.5s var(--ease-out);
+  }
+  [dir="rtl"] .card-arrow :global(svg) { transform: scaleX(-1); }
+  @media (hover: hover) {
+    .card:hover .card-media :global(img) { transform: scale(1.1); }
+    .card:hover .card-arrow { background: var(--accent); color: var(--accent-ink); transform: rotate(45deg); }
+    [dir="rtl"] .card:hover .card-arrow { transform: rotate(-45deg); }
+    .card:hover { box-shadow: inset 0 0 0 1px var(--line-strong), 0 30px 70px -30px rgb(0 10 30 / 0.9); }
+  }
+
+  @media (max-width: 1000px) {
+    .bento {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-auto-rows: 260px;
+      grid-template-areas:
+        "a a"
+        "b c"
+        "d d"
+        "e f";
+    }
+  }
+  @media (max-width: 760px) {
+    .bento {
+      grid-template-columns: 1fr;
+      grid-auto-rows: 300px;
+      grid-template-areas: "a" "b" "c" "d" "e" "f";
+    }
+    .cell-a { grid-row: span 1; }
+  }
+</style>

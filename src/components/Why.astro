@@ -1,0 +1,80 @@
+---
+import { Picture } from "astro:assets";
+import Icon, { type IconName } from "./Icon.astro";
+import craft from "../assets/img/craft.jpg";
+import ceiling from "../assets/img/ceiling.jpg";
+import { ui, type Lang } from "../i18n/ui";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang].why;
+const icons: IconName[] = ["tag", "clock", "diamond", "shield"];
+---
+<section class="section why" data-why>
+  <div class="container why-grid">
+    <div class="why-visual">
+      <div class="why-img why-img-main" data-parallax="-8">
+        <Picture src={craft} formats={["avif", "webp"]} widths={[480, 800, 1200]} sizes="(max-width: 860px) 90vw, 40vw" alt="" loading="lazy" decoding="async" />
+      </div>
+      <div class="why-img why-img-small" data-parallax="12">
+        <Picture src={ceiling} formats={["avif", "webp"]} widths={[320, 600]} sizes="(max-width: 860px) 45vw, 18vw" alt="" loading="lazy" decoding="async" />
+      </div>
+    </div>
+
+    <div class="why-copy">
+      <h2 class="h2" data-reveal>{t.title}</h2>
+      <p class="lead" data-reveal style="--d:1">{t.text}</p>
+      <ul class="why-points">
+        {t.points.map((p, i) => (
+          <li data-reveal style={`--d:${i + 1}`}>
+            <span class="why-icon"><Icon name={icons[i]} size={22} /></span>
+            <h3>{p.title}</h3>
+            <p>{p.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .why { background: linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 100%); overflow: clip; }
+  .why-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    gap: clamp(3rem, 7vw, 7.5rem);
+    align-items: center;
+  }
+  .why-visual { position: relative; padding-bottom: 12%; padding-inline-end: 14%; }
+  .why-img { border-radius: var(--radius); overflow: hidden; background: var(--surface); }
+  .why-img :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .why-img-main { aspect-ratio: 4 / 5; }
+  .why-img-small {
+    position: absolute;
+    inset-inline-end: 0;
+    bottom: 0;
+    width: 42%;
+    aspect-ratio: 4 / 5;
+    border: 6px solid var(--bg);
+    box-shadow: 0 30px 60px -20px rgb(0 8 24 / 0.8);
+  }
+  .why-copy { display: grid; gap: 1.25rem; }
+  .why-points {
+    margin-top: 1.5rem;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem 2.25rem;
+  }
+  .why-points li { padding-top: 1.25rem; border-top: 1px solid var(--line-strong); }
+  .why-icon { color: var(--accent); display: inline-flex; margin-bottom: 0.85rem; }
+  .why-points h3 { font-size: 1.15rem; font-weight: 400; }
+  .why-points p { margin-top: 0.35rem; color: var(--muted); font-size: 0.95rem; }
+
+  @media (max-width: 860px) {
+    .why-grid { grid-template-columns: 1fr; }
+    .why-visual { max-width: 520px; }
+  }
+  @media (max-width: 520px) {
+    .why-points { grid-template-columns: 1fr; gap: 1.5rem; }
+  }
+</style>

@@ -1,0 +1,126 @@
+---
+import { Picture } from "astro:assets";
+import hero from "../assets/img/hero.jpg";
+import bedroom from "../assets/img/bedroom.jpg";
+import kitchen from "../assets/img/kitchen.jpg";
+import bathroom from "../assets/img/bathroom.jpg";
+import office from "../assets/img/office.jpg";
+import cafe from "../assets/img/cafe.jpg";
+import shop from "../assets/img/shop.jpg";
+import { ui, type Lang } from "../i18n/ui";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang].projects;
+const list = [
+  // `label` = index into t.items (villa, bedroom, kitchen, bathroom, office, café, boutique)
+  { img: hero, label: 0, kind: "residential", shape: "wide" },
+  { img: bathroom, label: 3, kind: "residential", shape: "tall" },
+  { img: kitchen, label: 2, kind: "residential", shape: "mid" },
+  { img: bedroom, label: 1, kind: "residential", shape: "mid" },
+  { img: shop, label: 6, kind: "commercial", shape: "tall" },
+  { img: cafe, label: 5, kind: "commercial", shape: "wide" },
+  { img: office, label: 4, kind: "commercial", shape: "mid" },
+] as const;
+---
+<section class="projects" id="work" data-pan>
+  <div class="p-inner">
+    <div class="container p-head">
+      <h2 class="h2" data-reveal>{t.title}</h2>
+      <p class="lead" data-reveal style="--d:1">{t.sub}</p>
+    </div>
+    <div class="p-viewport" data-pan-viewport>
+      <ul class="p-track" data-pan-track>
+        {list.map((p) => (
+          <li class={`p-item p-${p.shape}`}>
+            <figure>
+              <div class="p-media" data-pan-media>
+                <Picture
+                  src={p.img}
+                  formats={["avif", "webp"]}
+                  widths={[480, 800, 1200]}
+                  sizes="(max-width: 760px) 85vw, 45vw"
+                  alt={t.items[p.label]}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+              <figcaption>
+                <span class="p-title">{t.items[p.label]}</span>
+                <span class="p-kind">{p.kind === "residential" ? t.residential : t.commercial}</span>
+              </figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .projects { position: relative; background: var(--bg-2); border-top: 1px solid var(--line); }
+  .p-inner {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: calc(var(--header-h) + 1.5rem) 2.5rem;
+    gap: clamp(2rem, 4vh, 3rem);
+  }
+  .p-head { display: grid; gap: 1rem; }
+  .p-viewport { overflow: hidden; }
+  .p-track {
+    display: flex;
+    width: max-content;
+    gap: clamp(1rem, 2vw, 1.75rem);
+    padding-inline: var(--gutter);
+    padding-inline-start: max(var(--gutter), calc((100vw - var(--container)) / 2 + var(--gutter)));
+  }
+  .p-item { flex-shrink: 0; }
+  .p-wide { width: clamp(300px, 46vw, 760px); }
+  .p-mid { width: clamp(280px, 36vw, 580px); }
+  .p-tall { width: clamp(240px, 24vw, 400px); }
+  figure { margin: 0; }
+  .p-media {
+    height: clamp(300px, 56vh, 620px);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--surface);
+  }
+  .p-media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.12);
+    will-change: transform;
+  }
+  figcaption {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding-top: 1rem;
+  }
+  .p-title { font-size: 1.1rem; }
+  .p-kind { color: var(--faint); font-size: 0.88rem; }
+
+  html:not(.motion) .p-media :global(img) { transform: none; }
+
+  /* Mobile / tablet: native swipe with snap instead of scroll-jacking */
+  @media (max-width: 899px) {
+    .p-inner { min-height: 0; padding-block: var(--section-y); }
+    .p-viewport {
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .p-viewport::-webkit-scrollbar { display: none; }
+    .p-track { padding-inline: var(--gutter); }
+    .p-item { scroll-snap-align: center; }
+    .p-wide, .p-mid { width: 84vw; }
+    .p-tall { width: 66vw; }
+    .p-media { height: 58vh; max-height: 520px; }
+    .p-media :global(img) { transform: none; }
+  }
+</style>

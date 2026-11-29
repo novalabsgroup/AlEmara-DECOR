@@ -1,0 +1,5 @@
+# Python tools for the logo pipeline (trace_logo.py, build_logo.py)
+# pip install -r scripts/requirements.txt
+numpy
+opencv-python-headless
+potracer

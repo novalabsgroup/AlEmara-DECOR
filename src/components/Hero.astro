@@ -1,0 +1,127 @@
+---
+import Icon from "./Icon.astro";
+import FrameStage from "./FrameStage.astro";
+import { ui, type Lang } from "../i18n/ui";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+---
+<section class="hero" data-hero>
+  <div class="hero-pin" data-hero-pin>
+    <FrameStage
+      name="hero"
+      count={48}
+      dWidths={[1280, 1920, 2560]}
+      mWidths={[720, 900, 1080]}
+      push={0.07}
+      alt={t.meta.title}
+      priority
+      class="hero-stage"
+    />
+    <div class="hero-scrim" aria-hidden="true" data-hero-scrim></div>
+
+    <div class="container hero-copy" data-hero-copy>
+      <h1 class="hero-title">
+        <span class="line"><span class="line-inner" data-hero-line>{t.hero.title[0]}</span></span>
+        <span class="line"><span class="line-inner accent" data-hero-line>{t.hero.title[1]}</span></span>
+      </h1>
+      <p class="hero-sub" data-hero-fade>{t.hero.sub}</p>
+      <div class="hero-ctas" data-hero-fade>
+        <a href="#contact" class="btn" data-magnetic>{t.nav.quote}<Icon name="arrowRight" size={18} flip /></a>
+        <a href="#work" class="btn btn-ghost hero-ghost">{t.hero.secondary}</a>
+      </div>
+    </div>
+
+    <div class="hero-meter" aria-hidden="true"><span data-hero-meter></span></div>
+  </div>
+</section>
+
+<style>
+  .hero { position: relative; background: var(--bg); }
+  .hero-pin {
+    position: relative;
+    height: 100svh;
+    min-height: 600px;
+    overflow: hidden;
+    display: flex;
+    align-items: flex-end;
+  }
+  .hero-scrim {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(90deg, rgb(5 12 24 / 0.86) 0%, rgb(5 12 24 / 0.55) 32%, rgb(5 12 24 / 0) 62%),
+      linear-gradient(180deg, rgb(5 12 24 / 0.55) 0%, rgb(5 12 24 / 0) 22%, rgb(5 12 24 / 0) 55%, rgb(5 12 24 / 0.9) 100%);
+  }
+  [dir="rtl"] .hero-scrim {
+    background:
+      linear-gradient(270deg, rgb(5 12 24 / 0.86) 0%, rgb(5 12 24 / 0.55) 32%, rgb(5 12 24 / 0) 62%),
+      linear-gradient(180deg, rgb(5 12 24 / 0.55) 0%, rgb(5 12 24 / 0) 22%, rgb(5 12 24 / 0) 55%, rgb(5 12 24 / 0.9) 100%);
+  }
+  .hero-copy {
+    position: relative;
+    padding-bottom: clamp(3rem, 10vh, 7rem);
+  }
+  .hero-title {
+    font-size: clamp(2.4rem, 4.6vw, 4.6rem);
+    font-weight: 400;
+    line-height: 1.06;
+    max-width: 16ch;
+    text-shadow: 0 2px 30px rgb(5 12 24 / 0.5);
+  }
+  :lang(ar) .hero-title { line-height: 1.3; max-width: 18ch; }
+  .line { display: block; overflow: hidden; padding-bottom: 0.08em; }
+  .line-inner { display: inline-block; }
+  .accent { color: var(--accent); }
+  .hero-sub {
+    margin-top: 1.5rem;
+    color: #cdd9e8;
+    font-size: clamp(1.02rem, 1.3vw, 1.18rem);
+    max-width: 42ch;
+  }
+  .hero-ctas { margin-top: 2.25rem; display: flex; flex-wrap: wrap; gap: 0.85rem; }
+  .hero-ghost {
+    background: rgb(5 12 24 / 0.35);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-color: rgb(255 255 255 / 0.28);
+  }
+
+  /* thin progress line: how far the lights have come on */
+  .hero-meter {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 2px;
+    background: rgb(255 255 255 / 0.08);
+  }
+  .hero-meter span {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  [dir="rtl"] .hero-meter span { transform-origin: right; }
+
+  /* With motion: the hall is shown alone first; the copy (and its shade) arrive at the end of the scroll */
+  html.motion [data-hero-line] { transform: translateY(110%); }
+  html.motion [data-hero-fade] { opacity: 0; transform: translateY(16px); }
+  html.motion .hero-scrim { opacity: 0.15; }
+
+  @media (max-width: 760px) {
+    .hero-scrim {
+      background: linear-gradient(180deg, rgb(5 12 24 / 0.5) 0%, rgb(5 12 24 / 0) 18%, rgb(5 12 24 / 0) 38%, rgb(5 12 24 / 0.78) 62%, rgb(5 12 24 / 0.95) 100%);
+    }
+    [dir="rtl"] .hero-scrim {
+      background: linear-gradient(180deg, rgb(5 12 24 / 0.5) 0%, rgb(5 12 24 / 0) 18%, rgb(5 12 24 / 0) 38%, rgb(5 12 24 / 0.78) 62%, rgb(5 12 24 / 0.95) 100%);
+    }
+    .hero-copy { padding-bottom: max(2rem, env(safe-area-inset-bottom)); }
+    .hero-title { max-width: none; }
+    .hero-sub { margin-top: 1rem; }
+    .hero-ctas { margin-top: 1.5rem; }
+    .hero-ctas .btn { flex: 1 1 auto; }
+  }
+</style>

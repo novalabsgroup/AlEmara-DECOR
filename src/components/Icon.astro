@@ -1,0 +1,32 @@
+---
+// Phosphor icons (light weight), inlined at build time. Add new ones to the map below.
+import arrowUpRight from "@phosphor-icons/core/assets/light/arrow-up-right-light.svg?raw";
+import arrowRight from "@phosphor-icons/core/assets/light/arrow-right-light.svg?raw";
+import whatsapp from "@phosphor-icons/core/assets/light/whatsapp-logo-light.svg?raw";
+import phone from "@phosphor-icons/core/assets/light/phone-light.svg?raw";
+import envelope from "@phosphor-icons/core/assets/light/envelope-simple-light.svg?raw";
+import mapPin from "@phosphor-icons/core/assets/light/map-pin-light.svg?raw";
+import list from "@phosphor-icons/core/assets/light/list-light.svg?raw";
+import x from "@phosphor-icons/core/assets/light/x-light.svg?raw";
+import globe from "@phosphor-icons/core/assets/light/globe-simple-light.svg?raw";
+import caretDown from "@phosphor-icons/core/assets/light/caret-down-light.svg?raw";
+import tag from "@phosphor-icons/core/assets/light/tag-light.svg?raw";
+import clock from "@phosphor-icons/core/assets/light/clock-light.svg?raw";
+import diamond from "@phosphor-icons/core/assets/light/diamond-light.svg?raw";
+import shield from "@phosphor-icons/core/assets/light/shield-check-light.svg?raw";
+import instagram from "@phosphor-icons/core/assets/light/instagram-logo-light.svg?raw";
+import facebook from "@phosphor-icons/core/assets/light/facebook-logo-light.svg?raw";
+import ruler from "@phosphor-icons/core/assets/light/ruler-light.svg?raw";
+import compass from "@phosphor-icons/core/assets/light/compass-tool-light.svg?raw";
+import hammer from "@phosphor-icons/core/assets/light/hammer-light.svg?raw";
+import key from "@phosphor-icons/core/assets/light/key-light.svg?raw";
+
+const icons = { arrowUpRight, arrowRight, whatsapp, phone, envelope, mapPin, list, x, globe, caretDown, tag, clock, diamond, shield, instagram, facebook, ruler, compass, hammer, key };
+export type IconName = keyof typeof icons;
+
+interface Props { name: IconName; size?: number; class?: string; flip?: boolean }
+const { name, size = 20, class: cls = "", flip = false } = Astro.props;
+const svg = icons[name]
+  .replace("<svg", `<svg width="${size}" height="${size}" aria-hidden="true" focusable="false" class="icon ${flip ? "icon-flip " : ""}${cls}"`);
+---
+<Fragment set:html={svg} />
